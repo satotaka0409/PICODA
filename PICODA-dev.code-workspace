@@ -65,7 +65,8 @@
 		"[markdown]": {
 			"editor.formatOnSave": true,
 			"editor.defaultFormatter": "esbenp.prettier-vscode"
-		}
+		},
+		"cmake.sourceDirectory": "C:\\proj\\PICODA\\Firmware"
 	},
 	"extensions": {
 		"recommendations": [
