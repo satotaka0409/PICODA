@@ -1,0 +1,4 @@
+#pragma once
+
+#define PICODA_FW_VERSION "@PROJECT_VERSION@"
+#define PICODA_FW_GIT_HASH "@PICODA_FW_GIT_HASH@"
