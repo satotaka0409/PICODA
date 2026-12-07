@@ -17,6 +17,7 @@ alwaysApply: true
 
 ## 運用ルール
 
+- 改行コードはLF 全角文字コードはUTF-8
 - 仕様を更新したら、該当mdの変更に合わせてこの索引も更新する。
 - 重要仕様は、文書本文だけでなく `.cursor/rules/copilot-instructions.md` にも短く要約する。
 - 実装時は、回答で参照した文書名を明示する。
