@@ -1,2 +1,2 @@
-# PICODA
-Rasuberry Pi Pico2 DAC/ADC 拡張プロジェクト
+# USB-Sounder
+CH32V305CCT6 + TAC5112 DAC/ADC キット開発プロジェクト

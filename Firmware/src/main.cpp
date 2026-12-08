@@ -5,10 +5,10 @@
 
 int main() {
     board::init();
-    std::printf("PICODA FW %s (%s)\n", PICODA_FW_VERSION, PICODA_FW_GIT_HASH);
+    std::printf("USB-Sounder FW %s (%s)\r\n", USB_SOUNDER_FW_VERSION, USB_SOUNDER_FW_GIT_HASH);
 
     while (true) {
         board::led_toggle();
-        sleep_ms(500);
+        board::delay_ms(500);
     }
 }

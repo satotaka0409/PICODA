@@ -7,8 +7,8 @@ int main() {
     board::init();
 
     for (unsigned count = 0;; ++count) {
-        std::printf("HELLO WORLD %u\n", count);
+        std::printf("HELLO WORLD %u\r\n", count);
         board::led_toggle();
-        sleep_ms(500);
+        board::delay_ms(500);
     }
 }

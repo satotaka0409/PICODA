@@ -6,8 +6,8 @@
       "hidden": true,
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "${sourceDir}/cmake/ch32v305.cmake",
       "cacheVariables": {
-        "PICO_BOARD": "pico2",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     },

@@ -1,21 +1,20 @@
 #pragma once
 
-#include "hardware/uart.h"
-#include "pico/stdlib.h"
+#include <cstdint>
 
 namespace board {
 
 // 仮割り当て（基板確定後に変更する）
-inline uart_inst_t *const kUart = uart0;
-constexpr uint kUartTxPin = 0;  // GP0 (DIP pin 1)
-constexpr uint kUartRxPin = 1;  // GP1 (DIP pin 2)
-constexpr uint kUartBaud = 115200;
+constexpr std::uint32_t kSysClockHz = 8'000'000;  // リセット直後の HSI
+constexpr std::uint32_t kUartBaud = 115200;       // USART1: TX=PA9 / RX=PA10
+constexpr unsigned kLedPort = 2;                  // 0=A, 1=B, 2=C
+constexpr unsigned kLedPin = 13;                  // PC13
 
-constexpr uint kLedPin = PICO_DEFAULT_LED_PIN;
-
-// クロック・UART(stdio)・LED を初期化する
+// クロック・UART(stdio)・LED・SysTick を初期化する
 void init();
 
 void led_toggle();
+
+void delay_ms(std::uint32_t ms);
 
 }  // namespace board

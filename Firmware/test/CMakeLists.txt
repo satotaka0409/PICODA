@@ -1,6 +1,1 @@
-add_executable(picoda_test_hello_blink hello_blink/main.cpp)
-target_compile_options(picoda_test_hello_blink PRIVATE -Wall -Wextra)
-target_link_libraries(picoda_test_hello_blink PRIVATE picoda_board)
-pico_enable_stdio_uart(picoda_test_hello_blink 1)
-pico_enable_stdio_usb(picoda_test_hello_blink 0)
-pico_add_extra_outputs(picoda_test_hello_blink)
+usb_sounder_add_firmware(usb_sounder_test_hello_blink hello_blink/main.cpp)

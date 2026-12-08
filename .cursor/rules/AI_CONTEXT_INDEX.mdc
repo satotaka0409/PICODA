@@ -9,7 +9,7 @@ alwaysApply: true
 ## 目的別の参照先
 
 - 全体仕様
-  - `.cursor/rules/PICODA.mdc`
+  - `.cursor/rules/USB-Sounder.mdc`
 
 ## AIへの依頼テンプレート
 
