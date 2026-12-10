@@ -54,6 +54,22 @@ endfunction()
 
 usb_sounder_add_firmware(usb_sounder_fw src/main.cpp)
 
+add_library(usb_sounder_init_chips STATIC
+    src/init_chips/init_chips.cpp
+    src/init_chips/ch32v305.cpp
+    src/init_chips/i2c_master.cpp
+    src/init_chips/spi1.cpp
+    src/init_chips/tac5112.cpp
+    src/init_chips/mcp4651.cpp
+    src/init_chips/ssd1306.cpp
+    src/init_chips/w25q16.cpp
+    src/init_chips/sd_card.cpp
+    src/init_chips/ws2812.cpp)
+target_include_directories(usb_sounder_init_chips PUBLIC src src/init_chips)
+target_link_libraries(usb_sounder_init_chips PUBLIC usb_sounder_board)
+target_compile_options(usb_sounder_init_chips PRIVATE -Wall -Wextra)
+target_link_libraries(usb_sounder_fw PRIVATE usb_sounder_init_chips)
+
 # リリース成果物: usb_sounder_fw-<version>.bin
 add_custom_command(TARGET usb_sounder_fw POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy

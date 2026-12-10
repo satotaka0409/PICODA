@@ -1,0 +1,104 @@
+#pragma once
+
+#include <cstdint>
+
+#include "i2c_master.hpp"
+
+// TI TAC5112 (オーディオ CODEC)。I2C1 (PB8/PB9)、制御は Book0 Page0 のみ使用。
+namespace init_chips::tac5112 {
+
+constexpr I2cBus kBus = I2cBus::kI2c1;
+constexpr std::uint8_t kI2cAddr = 0x50;  // ADDR ピン GND 直結
+
+// ASI をコントローラにして 24.576MHz CCLK (GPIO1 入力) から LRCK/BCLK を生成する。
+// false にすると MCU (I2S マスタ) の BCLK から PLL で自動クロック生成するターゲット構成。
+constexpr bool kControllerMode = true;
+
+// Book0 Page0 レジスタアドレス
+enum Reg : std::uint8_t {
+    kSwReset = 0x01,
+    kDevMiscCfg = 0x02,
+    kGpio1Cfg0 = 0x0A,
+    kIntfCfg0 = 0x0F,
+    kPasiCfg0 = 0x1A,
+    kClkCfg0 = 0x32,
+    kClkCfg2 = 0x34,
+    kCntClkCfg2 = 0x37,
+    kCntClkCfg3 = 0x38,
+    kCntClkCfg4 = 0x39,
+    kAdcCh1Cfg0 = 0x50,
+    kAdcCh2Cfg0 = 0x55,
+    kOut1xCfg0 = 0x64,
+    kOut2xCfg0 = 0x6B,
+    kChEn = 0x76,
+    kPwrCfg = 0x78,
+    kDevSts0 = 0x79,
+    kDevSts1 = 0x7A,
+};
+
+// SW_RESET (0x01)
+constexpr std::uint8_t kSwResetBit = 1u << 0;
+
+// DEV_MISC_CFG (0x02)
+constexpr std::uint8_t kSleepEnz = 1u << 0;           // 1=スリープ解除
+constexpr std::uint8_t kSleepExitVrefEn = 1u << 3;    // 復帰時に VREF も有効化
+
+// GPIO1_CFG0 (0x0A): bit7:4 = GPIO1_CFG
+constexpr std::uint8_t kGpio1CfgInput = 1u << 4;
+
+// INTF_CFG0 (0x0F): bit6:5 = CCLK_SEL
+constexpr std::uint8_t kCclkSelGpio1 = 1u << 5;
+
+// PASI_CFG0 (0x1A): bit7:6 = PASI_FORMAT, bit5:4 = PASI_WLEN
+constexpr std::uint8_t kPasiFormatI2s = 1u << 6;
+constexpr std::uint8_t kPasiWlen32 = 3u << 4;
+
+// CLK_CFG0 (0x32): bit7:2 = PASI_SAMP_RATE (10 = 192kHz)
+constexpr std::uint8_t kSampRate192k = 10u << 2;
+
+// CLK_CFG2 (0x34): bit6 = AUTO_PLL_FR_ALLOW (既定 1), bit3:1 = CLK_SRC_SEL
+constexpr std::uint8_t kAutoPllFrAllow = 1u << 6;
+constexpr std::uint8_t kClkSrcPasiBclk = 0u << 1;   // ターゲット構成
+constexpr std::uint8_t kClkSrcFixedCclk = 4u << 1;  // コントローラ構成
+
+// CNT_CLK_CFG2 (0x37): bit7:5 = CCLK_FREQ_SEL, bit4 = PASI_CNT_CFG, bit0 = FS_MODE
+constexpr std::uint8_t kCclk24p576Mhz = 7u << 5;
+constexpr std::uint8_t kPasiController = 1u << 4;
+constexpr std::uint8_t kFsMode48kFamily = 0u << 0;
+
+// BCLK/FSYNC 比 (64 = 2ch x 32bit)
+constexpr std::uint16_t kBclkFsRatio = 64;
+
+// ADC_CHx_CFG0 (0x50/0x55): bit7:6 = INSRC
+constexpr std::uint8_t kAdcInSingleEnded = 1u << 6;
+
+// OUT1x/OUT2x_CFG0 (0x64/0x6B): bit7:5 = SRC, bit4:2 = CFG
+constexpr std::uint8_t kOutSrcDac = 1u << 5;
+constexpr std::uint8_t kOutCfgDifferential = 0u << 2;
+
+// CH_EN (0x76)
+constexpr std::uint8_t kInCh1En = 1u << 7;
+constexpr std::uint8_t kInCh2En = 1u << 6;
+constexpr std::uint8_t kOutCh1En = 1u << 3;
+constexpr std::uint8_t kOutCh2En = 1u << 2;
+
+// PWR_CFG (0x78)
+constexpr std::uint8_t kAdcPdz = 1u << 7;
+constexpr std::uint8_t kDacPdz = 1u << 6;
+
+// 待ち時間 (データシート 7.4)
+constexpr std::uint32_t kWakeWaitMs = 2;
+constexpr std::uint32_t kConfigWaitMs = 10;
+
+struct Status {
+    std::uint8_t dev_sts0 = 0;
+    std::uint8_t dev_sts1 = 0;
+};
+
+// 初期化して Power up まで行う。I2C が通らなければ false。
+bool init(Status *status = nullptr);
+
+// スリープに入れる (ボリュームをランプダウン)
+bool sleep();
+
+}  // namespace init_chips::tac5112
