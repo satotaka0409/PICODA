@@ -252,3 +252,19 @@ alwaysApply: true
     - OFDM変調モードは削除する
   - 測定器モードでは、出力はTAC5112のDACを使うがADCはRP2350の内臓ADCを使う
     - 測定器の入力にはアッテネータが必要だが、それが音質に影響するため
+
+
+
+
+
+
+品番	構成	特徴
+PBSS4160DPN / PBSS4240DPN (Nexperia)	NPN+PNP のコンプリメンタリ BJT	60V / 40V、約 1〜2A 級、SOT-457 (6 ピン)、低 VCEsat。BD139/BD140 の小型版にあたる
+PBSS4350SPN (Nexperia)	NPN+PNP のコンプリメンタリ BJT	50V、約 3A、SOT-1205 (6 ピン)、放熱パッドあり
+
+
+FDC6321C (SuperSOT-6、25V、ロジックレベル駆動)
+FDG6320C (SC70-6、25V)
+NTZD3155C (SOT-563、20V)
+DMC2xxx 系 (Diodes 社)
+SSM6L 系 (東芝)
