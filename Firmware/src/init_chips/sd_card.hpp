@@ -2,7 +2,9 @@
 
 #include <cstdint>
 
-// SD カード (SPI モード)。SPI1 を SPI Flash と共有、CS=PA4、検出=PB1。
+// Micro SD (検出スイッチなし。CH32V305CCT6.mdc の SDカードスロット節)。
+// SPI: CS=PA4 (pin2 DAT3)、CLK=PA5 (pin5)、MISO=PA6 (pin7 DAT0)、MOSI=PA7 (pin3 CMD)。
+// 挿入の有無は init() の成否。PB1 は使わない。
 namespace init_chips::sd_card {
 
 // コマンド番号 (送信時は 0x40 を加える)
@@ -39,12 +41,11 @@ constexpr unsigned kResponseRetry = 16;
 enum class CardType : std::uint8_t { kNone, kSdV1, kSdV2, kSdhc };
 
 struct Result {
-    bool card_present_pin = false;  // SD_DET の生レベル (Low=true。極性はスロット依存)
     CardType type = CardType::kNone;
     bool ok() const { return type != CardType::kNone; }
 };
 
-// 検出ピンを設定し、SPI モードで初期化 (CMD0 → CMD8 → ACMD41 → CMD58) する。
+// SPI モードで初期化 (CMD0 → CMD8 → ACMD41 → CMD58) する。
 // 初期化後は SPI1 を高速クロックに切り替える。カードが無い/失敗なら type=kNone。
 Result init();
 

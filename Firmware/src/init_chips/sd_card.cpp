@@ -48,11 +48,6 @@ std::uint32_t read_u32_be() {
 Result init() {
     Result res;
 
-    hw::gpio_config(pins::kSdDetPort, pins::kSdDetPin, hw::kGpioInPull);
-    hw::gpio_write(pins::kSdDetPort, pins::kSdDetPin, true);  // プルアップ
-    res.card_present_pin = !(hw::reg(hw::gpio_base(pins::kSdDetPort) + 0x08) &
-                             (1u << pins::kSdDetPin));  // INDR
-
     spi1_init(Spi1Clock::kPclkDiv32);  // 初期化中は 400kHz 以下
 
     // CS=High で 74 クロック以上送ってカードを SPI モードへ

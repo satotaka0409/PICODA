@@ -41,12 +41,12 @@ CH32V305CCT6 に存在しないピン: PC13/PC14/PC15 (LSE 用含む)、VBAT、B
 | PA1 | 11 | SW_UP (タクトSW) | 同上 |
 | PA2 | 12 | SW_DOWN (タクトSW) | 同上 |
 | PA3 | 13 | ADC1_IN3 (測定器モード入力、1chのみ) | アッテネータ(DIPスイッチ)後段の入力。アナログ専用 |
-| PA4 | 14 | SD_CS (SPI1_NSS をGPIO制御) | SDカードはSPIモード |
-| PA5 | 15 | SD_SCK (SPI1_SCK) | SPI Flash (フォント用) と共有 |
-| PA6 | 16 | SD_MISO (SPI1_MISO) | SPI Flash (フォント用) と共有 |
-| PA7 | 17 | SD_MOSI (SPI1_MOSI) | SPI Flash (フォント用) と共有 |
+| PA4 | 14 | SD_CS (SPI1_NSS をGPIO制御) | スロット pin2 DAT3/CD。10kΩプルアップ |
+| PA5 | 15 | SD_SCK (SPI1_SCK) | スロット pin5 CLK。SPI Flash (フォント用) と共有 |
+| PA6 | 16 | SD_MISO (SPI1_MISO) | スロット pin7 DAT0。SPI Flash と共有。10kΩプルアップ |
+| PA7 | 17 | SD_MOSI (SPI1_MOSI) | スロット pin3 CMD。SPI Flash と共有。10kΩプルアップ |
 | PB2 | 22 | FLASH_CS (フォント用 SPI Flash) | SPI1 を SDカードと共有。プルアップ10kΩで起動時 High 固定。BOOT1 兼用だが BOOT0 は内部 GND のため影響なし |
-| PB1 | 21 | SD_DET (カード検出) | ブート時のSDカード再生モード判定。内蔵プルアップ |
+| PB1 | 21 | 予備 | 採用スロットにカード検出スイッチが無い |
 | PB10 | 23 | I2C2_SCL (OLED) | ideaspark OLED(I2C版, 0x3C想定)。オーディオ用I2C1と分離し、表示更新で音量/CODEC制御を妨げない。プルアップはモジュール内蔵分を確認し、不足時のみ基板側に追加 |
 | PB11 | 24 | I2C2_SDA (OLED) | 同上 |
 | PA11 | 35 | 予備 (OTG_FS_DM) | HS PHY 使用のため未使用 |
@@ -55,13 +55,13 @@ CH32V305CCT6 に存在しないピン: PC13/PC14/PC15 (LSE 用含む)、VBAT、B
 | PA14 | 38 | SWCLK | デバッグ |
 | PA9 | 33 | USART1_TX | デバッグログ (既存FW) |
 | PA10 | 34 | USART1_RX | 同上 |
-| PB5 | 42 | PWR_EN (±9V LDOイネーブル) | 起動シーケンス: 初期化完了・ボリューム0後にHigh。外付けプルダウンで起動時Low固定 |
+| PB5 | 42 | PWR_EN (LT3045 と LT3094 の EN/UV) | 1本で両方を並列駆動。100kΩ で DGND にプルダウンし、起動時はシャットダウン。初期化完了・音量0のあと High |
 | PC0 | 4 | VUSB_DET (USB VBUS検出) | 分圧して入力。USB接続有無でDAC/ADCモードとバイパス/SD再生モードを判定 |
 | OSC_IN / OSC_OUT | 1 / 2 | HSE 水晶 | USB-HS PHY の PLL 基準に 8MHz (または 16MHz) 水晶を使う (現FWはHSI仮) |
 | PC1 | 5 | DEBUG_LED (動作確認用) | 既存FWの点滅用。LED+抵抗またはテストパッド (PC13 は CCT6 に無いため移動) |
 | NRST | 3 | リセット | リセットSW。BOOT0 ピンは無い |
 | PA8 | 32 | LED_DATA (TIM1_CH1 + DMA) | WS2812B の DIN へ 330Ω 直列。DIN に 10kΩ プルダウン |
-| PC2, PC3, PC4, PC5, PC6, PA15, PB0, PB3, PB4 | 6, 7, 18, 19, 31, 39, 20, 40, 41 | 予備 | 未使用。テストパッド等に引き出し可 (PA15/PB3/PB4 は JTAG 兼用のため、使う場合は SWD 専用に設定) |
+| PC2, PC3, PC4, PC5, PC6, PA15, PB0, PB1, PB3, PB4 | 6, 7, 18, 19, 31, 39, 20, 21, 40, 41 | 予備 | 未使用。テストパッド等に引き出し可 (PA15/PB3/PB4 は JTAG 兼用のため、使う場合は SWD 専用に設定) |
 
 設計上の注意:
 - TAC5112 は独自の24.576MHz水晶で動作するため、MCU には MCLK を出さない。I2S は TAC5112 をマスタ、MCU をスレーブとして PB12/PB13 を入力で使う案が自然 (要データシート確認)。
@@ -70,6 +70,17 @@ CH32V305CCT6 に存在しないピン: PC13/PC14/PC15 (LSE 用含む)、VBAT、B
 - PC13 は CH32V305CCT6 に無いため、既存ファームウェアの動作確認用 LED を PC1 (ピン 5) に変更した。
 - 48ピン品に SDIO ピンは無いため、SDカードは SPI1 で接続する。FLAC/MP3 再生には十分な速度。
 - PB6/PB7 は USBHS 使用時、DVP_D5 (PB6 → PB3) と FSMC_NADV (PB7 → PD2) が自動で別ピンに移る。DVP/FSMC は使わないので影響なし。
+
+### ±9V LDO の EN (LT3045 / LT3094)
+
++9V は LT3045、−9V は LT3094。EN/UV は PB5 (ピン 42) の 1 本で同時に制御する。
+
+- どちらも EN/UV が GND 付近ならシャットダウン、正側のしきい値を超えると起動する。
+  - LT3045: 立ち上がり 1.24V typ (1.18〜1.32V)、ヒステリシス 130mV (LT3045 データシート Rev. D)
+  - LT3094: 正側 1.26V typ (1.20〜1.35V)、ヒステリシス 200mV。負側しきい値 (−1.26V) は使わない (LT3094 データシート Rev. B)
+- MCU の 3.3V プッシュプル出力を両方の EN/UV に直結する。対 GND の絶対最大は ±22V なので、レベル変換は不要。
+- EN/UV はオープンにしない。PB5 を 100kΩ で DGND にプルダウンする。リセット直後の GPIO はフローティング入力なので、この抵抗で両方をシャットダウンに保つ。
+- ファームウェアは PB5 をプッシュプル出力にし、初期化が終わり音量が 0 になってから High にする。起動順は [USB-Sounder.mdc](./USB-Sounder.mdc) の電源起動順 (±12V のあと、音量は 200ms かけて復帰)。
 
 ## 通信バス/周辺ICのモード設定
 
@@ -196,10 +207,24 @@ CH32V305CCT6 に存在しないピン: PC13/PC14/PC15 (LSE 用含む)、VBAT、B
 
 ### SDカードスロット
 
-- SPI モード (SPI1 を Flash と共有)。SD_CS=PA4、SD_DET=PB1。
-- SD_DET: PB1 を内蔵プルアップ入力にし、スロットのカード検出スイッチ (挿入で GND 等、スロット仕様に合わせる) で Low/High を判定。チャタリング対策でデバウンス (20ms 程度)。
+シンボルは KiCad `Connector:Micro_SD_Card` (8ピン + シールド、機械式の検出スイッチなし)。
+
+| スロット | 名称 | SPI | 接続 |
+|---|---|---|---|
+| 1 | DAT2 | 未使用 | 10kΩ で +3.3V にプルアップ |
+| 2 | DAT3/CD | CS | PA4。10kΩ で +3.3V にプルアップ |
+| 3 | CMD | MOSI | PA7。10kΩ で +3.3V にプルアップ |
+| 4 | VDD | 電源 | +3.3V |
+| 5 | CLK | SCK | PA5 |
+| 6 | VSS | GND | DGND |
+| 7 | DAT0 | MISO | PA6。10kΩ で +3.3V にプルアップ |
+| 8 | DAT1 | 未使用 | 10kΩ で +3.3V にプルアップ |
+| SH | SHIELD | シールド | DGND |
+
+- SPI モード (SPI1 を Flash と共有)。CS は pin2 DAT3。
+- pin2 の "/CD" は SD 仕様で DAT3 をカード検出に使う呼び名で、別スイッチではない。このシンボルに検出ピンは無い。挿入の有無は SPI 初期化 (CMD0 以降) の成否で判定する。PB1 は使わない。
 - 初期化: 74 クロック以上 (CS=High) → CMD0 → CMD8 → ACMD41 → CMD58。400kHz 以下で初期化し、その後クロックを上げる。
-- SDカード電源は 3.3V。10kΩ で DAT0 (MISO)、DAT1/DAT2 をプルアップ、CMD (MOSI) もプルアップ推奨。
+- SDカード電源は 3.3V。
 - ファイルシステム: FAT32 (FatFs)、LFN は UTF-16 (`FONT.BIN` 読込用)。
 - 抜き差し時は FatFs をアンマウントし、Flash 書き込み中は抜去を検知してエラー表示にする。
 

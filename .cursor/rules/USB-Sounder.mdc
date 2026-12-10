@@ -49,6 +49,7 @@ alwaysApply: true
 - SDカードの曲を再生することが可能
 - 再生中は、表示装置にファイル名を表示する
 - 書き込みは、現在のところ未対応
+- スロットは検出スイッチ無しの Micro SD (KiCad `Connector:Micro_SD_Card`、8ピン+シールド)。シールドは DGND。カードの有無は SPI 初期化で判定する。ピン対応は `CH32V305CCT6.mdc` の SDカードスロット節
 
 ### 表示装置(ideaspark OLED表示装置:I2C版)
 

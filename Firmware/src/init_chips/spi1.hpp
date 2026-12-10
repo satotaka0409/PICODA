@@ -5,7 +5,7 @@
 
 namespace init_chips {
 
-// SPI1 マスタ (PA5=SCK / PA6=MISO / PA7=MOSI)。SD カードと SPI Flash で共有。
+// SPI1 マスタ (PA5=SCK pin5 CLK / PA6=MISO pin7 DAT0 / PA7=MOSI pin3 CMD)。SD カードと SPI Flash で共有。
 // Mode 0, MSB first, 8bit, NSS はソフトウェア管理 (CS は GPIO 制御)。
 enum class Spi1Clock : std::uint8_t {
     kPclkDiv2 = 0,

@@ -13,7 +13,7 @@ int main() {
                 r.mcp4651, r.tac5112, r.tac5112_status.dev_sts0, r.tac5112_status.dev_sts1,
                 r.ssd1306, r.w25q16, r.flash_id.manufacturer, r.flash_id.memory_type,
                 r.flash_id.capacity);
-    std::printf("init: sd type=%d det=%d\r\n", static_cast<int>(r.sd.type), r.sd.card_present_pin);
+    std::printf("init: sd type=%d\r\n", static_cast<int>(r.sd.type));
 
     while (true) {
         board::led_toggle();
