@@ -30,5 +30,5 @@ wlink flash build/release/usb_sounder_fw.bin
 ## 構成
 - `src/version.h.in` → ビルド時に `USB_SOUNDER_FW_VERSION` / `USB_SOUNDER_FW_GIT_HASH` を生成
 - メモリ: Flash 256KB / SRAM 64KB（CCT6 の工場出荷時設定）。オプションバイトで Flash/SRAM 配分を変えた場合は `ld/ch32v305.ld` の `FLASH_SIZE` / `RAM_SIZE` を合わせる
-- stdio は USART1 (PA9 TX / PA10 RX, 115200bps)。USB は USB3300 HighSpeed 用に空けておく
-- ピン割り当て（UART・LED=PC13）とクロック（HSI 8MHz）は仮。基板確定後に `src/board.hpp` を更新する
+- stdio は USART1 (PA9 TX / PA10 RX, 115200bps)。USB は内蔵 USB-HS PHY を使う (外付け PHY は不要)
+- ピン割り当て（UART・LED=PC1）とクロック（HSI 8MHz）は仮。基板確定後に `src/board.hpp` を更新する
