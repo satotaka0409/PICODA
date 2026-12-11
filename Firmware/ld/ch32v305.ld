@@ -39,8 +39,16 @@ SECTIONS
         __global_pointer$ = . + 0x800;
         *(.sdata .sdata.* .data .data.*)
         . = ALIGN(4);
+        *(.ramfunc .ramfunc.*)  /* 内蔵 Flash を書き換える関数 (self_update.cpp) は RAM から実行する */
+        . = ALIGN(4);
         _edata = .;
     } > RAM AT > FLASH
+
+    /* ソフトウェアリセットをまたいで残す領域 (起動要求など)。電源投入直後の値は不定 */
+    .noinit (NOLOAD) : ALIGN(4)
+    {
+        *(.noinit .noinit.*)
+    } > RAM
 
     .bss (NOLOAD) : ALIGN(4)
     {
@@ -55,6 +63,18 @@ SECTIONS
         _end = .;
         PROVIDE(end = .);
     } > RAM
+
+    /* デコーダの Arena とゲームの固定ロード番地 (game::kRamBase) を兼ねる 40KB。スタックの直前 */
+    ARENA_SIZE = 40K;
+    .arena ORIGIN(RAM) + LENGTH(RAM) - STACK_SIZE - ARENA_SIZE (NOLOAD) :
+    {
+        _arena_start = .;
+        *(.arena .arena.*)
+        . = _arena_start + ARENA_SIZE;
+    } > RAM
+
+    ASSERT(_end <= _arena_start, "RAM: .data/.bss が .arena (40KB) と重なる")
+    ASSERT(_arena_start == 0x20005800, "game::kRamBase (0x20005800) と .arena の先頭が一致しない")
 
     .stack ORIGIN(RAM) + LENGTH(RAM) - STACK_SIZE (NOLOAD) :
     {

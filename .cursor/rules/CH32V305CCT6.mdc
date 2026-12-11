@@ -8,33 +8,34 @@ alwaysApply: true
 
 ピン番号は CH32V303/305/307/317 Datasheet V3.9 の CH32V305CCT6 (LQFP48) 列に基づく。
 
-**回路図 (`Circuit/USB-Sounder-v1.kicad_sch`) の U6 のピン番号は CH32V303CBT6 (LQFP48) の番号になっており、CH32V305CCT6 の実際の番号と異なる** (例: PB12 は回路図 25 だが実機は 27)。回路図は AI が編集せず、人間が修正する。下表の「回路図の番号」は現在の回路図の値。
+**回路図 (`Circuit/USB-Sounder-v1.kicad_sch`) の U6 のピン番号は CH32V303CBT6 (LQFP48) の番号になっており、CH32V305CCT6 の実際の番号と異なる** (例: PB12 は回路図 25 だが実機は 27)。回路図は AI が編集せず、人間が修正する。
 
 CH32V305CCT6 に存在しないピン: PC13/PC14/PC15 (LSE 用含む)、VBAT、BOOT0、SDIO 用の PC8/PC9。BOOT0 は内部で GND に接続されているため、フラッシュ起動固定になる。
 
-直列抵抗 22Ω は信号線に挿入されている。
+直列抵抗 22Ω は I2S の信号線に挿入されている。
 
-| ピン | 番号 (実機) | 回路図の番号 | 接続先 | 備考 |
-|------|------|------|--------|------|
-| PB12 | 27 | 25 | U5 (TAC5112) FSYNC | R16 22Ω 経由。I2S/TDM フレーム同期 (LRCK) |
-| PB13 | 28 | 26 | U5 (TAC5112) BCLK | R19 22Ω 経由。I2S ビットクロック |
-| PB14 | 29 | 27 | U5 (TAC5112) DOUT | R17 22Ω 経由。ADC データ (MCU 入力) |
-| PB15 | 30 | 28 | U5 (TAC5112) DIN | R20 22Ω 経由。DAC データ (MCU 出力) |
-| PB6 | 43 | 42 | I2C SCL (現回路図) | **USBHS_DM と競合。新方針では USBHS_DM。回路図の修正が必要** |
-| PB7 | 44 | 43 | I2C SDA (現回路図) | **USBHS_DP と競合。新方針では USBHS_DP。回路図の修正が必要** |
+下表が正 (確定)。仕様 (`USB-Sounder.mdc`) とファームウェア (`board.hpp` など) はこれに合わせる。I2C1 以外はデフォルト配置のペリフェラルで、リマップ不要。回路図は未反映。
 
-- PB12〜PB15 は SPI2 / I2S2 のピン (I2S2: WS=PB12, CK=PB13, SD=PB15, 受信側は I2S2ext の SD=PB14)。
-- 現回路図では I2C1 (TAC5112/MCP4651) が PB6/PB7 に接続されている。データシートでは PB6=USBHS_DM、PB7=USBHS_DP (内蔵 USB-HS PHY) なので競合する。新方針では I2C1 を AFIO リマップ (I2C1_SCL_1/I2C1_SDA_1) で PB8/PB9 に移し、PB6/PB7 を USB-HS に空ける。回路図修正時は R11/R12 (4.7kΩ プルアップ) も付け替える。
+回路図の修正点:
+- U6 のピン番号が CH32V303CBT6 の番号なので、実機番号に直す (回路図の番号: PB12=25, PB13=26, PB14=27, PB15=28, PB6=42, PB7=43)。
+- 回路図では I2C1 が PB6/PB7 に接続されているが、PB6/PB7 は USBHS_DM/DP (内蔵 USB-HS PHY) なので、I2C1 を PB8/PB9 に付け替える。R11/R12 (4.7kΩ プルアップ) も付け替える (R11 は SCL、R12 は SDA)。
+- 回路図には 24.576MHz 発振器 (U? SiTime SiT8008BI-22-33E-24.576000、TAC5112 の GPIO1 へ接続) がまだ無いので、追加する。
+  - SiTime SiT8008B (MEMS、LVCMOS、データシート: [SiT8008B-datasheet.pdf](./UsedChips/SiT8008B-datasheet.pdf))。型番の読み: `B`=リビジョン、`I`=−40〜85°C、1つ目の `2`=パッケージ 3.2x2.5mm、2つ目の `2`=±25ppm、`33`=3.3V ±10% (2.97〜3.63V)、`E`=ピン 1 は Output Enable、末尾なし=バルク (リールは `D`/`E` を付ける)。
+  - ピン: 1=OE、2=GND、3=OUT、4=VDD (+D3.3V)。ピン 1 は 10kΩ 以下で Vdd にプルアップするか Vdd に直結する (OE を L にすると出力は Hi-Z)。VDD-GND 間に 0.1µF 以上のコンデンサが必須。
+  - 出力条件 (3.3V): VOH ≥ 0.9×Vdd (2.97V)、VOL ≤ 0.1×Vdd (0.33V)、立ち上がり/立ち下がり 1ns 標準・2ns 最大 (20-80%)、デューティ 45〜55%、負荷 15pF。TAC5112 の CCLK 入力条件 (VIH ≥ 2V、VIL ≤ 0.8V、5ns 未満、最大 36.864MHz) を満たす。
+  - ジッター: 位相ジッター (12kHz〜20MHz) は 1.3ps 標準・2ps 最大 (75MHz 時の規格値。24.576MHz での値は未記載)。TAC5112 は低ジッターを要求するが (データシート 6.3 注 4)、上限値は無いので、実機で ADC の SNR を確認する。
+  - 起動時間は最大 5ms。発振が安定してから TAC5112 を有効にする。
+  - 出力に 22〜33Ω を直列に入れ、GPIO1 の近くに配線する。
 - 上記以外のピンは回路図上で未接続。
-
-### 新方針でのピン割り当て
-
-仕様 (`USB-Sounder.mdc`) と既存ファームウェア (`board.hpp`: USART1=PA9/PA10, 動作確認用 LED=PC1) に基づく案。回路図は未反映。I2C1 以外はデフォルト配置のペリフェラルで、リマップ不要。
 
 | ピン | 番号 | 機能 | 備考 |
 |------|------|------|------|
-| PB8 | 45 | I2C1_SCL (リマップ I2C1_SCL_1) | TAC5112 と MCP4651 に共通。4.7kΩ で +D3.3V にプルアップ (現回路図 R11 は PB6 側) |
-| PB9 | 46 | I2C1_SDA (リマップ I2C1_SDA_1) | 同上 (現回路図 R12 は PB7 側) |
+| PB12 | 27 | I2S2_WS (TAC5112 FSYNC) | R16 22Ω 経由。I2S/TDM フレーム同期 (LRCK) |
+| PB13 | 28 | I2S2_CK (TAC5112 BCLK) | R19 22Ω 経由。I2S ビットクロック |
+| PB14 | 29 | I2S2ext_SD (TAC5112 DOUT) | R17 22Ω 経由。ADC データ (MCU 入力) |
+| PB15 | 30 | I2S2_SD (TAC5112 DIN) | R20 22Ω 経由。DAC データ (MCU 出力) |
+| PB8 | 45 | I2C1_SCL (リマップ I2C1_SCL_1) | TAC5112 と MCP4651 に共通。4.7kΩ で +D3.3V にプルアップ |
+| PB9 | 46 | I2C1_SDA (リマップ I2C1_SDA_1) | 同上 |
 | PB6 | 43 | USBHS_DM (内蔵 HS PHY) | USB Type-C D- |
 | PB7 | 44 | USBHS_DP (内蔵 HS PHY) | USB Type-C D+ |
 | PA0 | 10 | SW_MAIN (タクトSW) | モード選択/決定。長押し・ダブルクリックはFWで判定。GND接地+内蔵プルアップ、EXTI |
@@ -46,7 +47,6 @@ CH32V305CCT6 に存在しないピン: PC13/PC14/PC15 (LSE 用含む)、VBAT、B
 | PA6 | 16 | SD_MISO (SPI1_MISO) | スロット pin7 DAT0。SPI Flash と共有。10kΩプルアップ |
 | PA7 | 17 | SD_MOSI (SPI1_MOSI) | スロット pin3 CMD。SPI Flash と共有。10kΩプルアップ |
 | PB2 | 22 | FLASH_CS (フォント用 SPI Flash) | SPI1 を SDカードと共有。プルアップ10kΩで起動時 High 固定。BOOT1 兼用だが BOOT0 は内部 GND のため影響なし |
-| PB1 | 21 | 予備 | 採用スロットにカード検出スイッチが無い |
 | PB10 | 23 | I2C2_SCL (OLED) | ideaspark OLED(I2C版, 0x3C想定)。オーディオ用I2C1と分離し、表示更新で音量/CODEC制御を妨げない。プルアップはモジュール内蔵分を確認し、不足時のみ基板側に追加 |
 | PB11 | 24 | I2C2_SDA (OLED) | 同上 |
 | PA11 | 35 | 予備 (OTG_FS_DM) | HS PHY 使用のため未使用 |
@@ -61,12 +61,12 @@ CH32V305CCT6 に存在しないピン: PC13/PC14/PC15 (LSE 用含む)、VBAT、B
 | PC1 | 5 | DEBUG_LED (動作確認用) | 既存FWの点滅用。LED+抵抗またはテストパッド (PC13 は CCT6 に無いため移動) |
 | NRST | 3 | リセット | リセットSW。BOOT0 ピンは無い |
 | PA8 | 32 | LED_DATA (TIM1_CH1 + DMA) | WS2812B の DIN へ 330Ω 直列。DIN に 10kΩ プルダウン |
-| PC2, PC3, PC4, PC5, PC6, PA15, PB0, PB1, PB3, PB4 | 6, 7, 18, 19, 31, 39, 20, 21, 40, 41 | 予備 | 未使用。テストパッド等に引き出し可 (PA15/PB3/PB4 は JTAG 兼用のため、使う場合は SWD 専用に設定) |
+| PC2, PC3, PC4, PC5, PC6, PA15, PB0, PB1, PB3, PB4 | 6, 7, 18, 19, 31, 39, 20, 21, 40, 41 | 予備 | 未使用 (PB1 は採用 SD スロットにカード検出スイッチが無いため使わない)。テストパッド等に引き出し可 (PA15/PB3/PB4 は JTAG 兼用のため、使う場合は SWD 専用に設定) |
 
 設計上の注意:
-- TAC5112 は独自の24.576MHz水晶で動作するため、MCU には MCLK を出さない。I2S は TAC5112 をマスタ、MCU をスレーブとして PB12/PB13 を入力で使う案が自然 (要データシート確認)。
+- TAC5112 は 24.576MHz 発振器モジュール (SiT8008BI-22-33E-24.576000、3.3V、出力は矩形波) を TAC5112 の GPIO1 (CCLK 入力) に接続して動作するため、MCU には MCLK を出さない。I2S は TAC5112 をコントローラ (マスタ)、MCU をスレーブとして PB12/PB13 を入力で使う。
 - CH32V305 は USB-HS PHY (480Mbps) を内蔵しており、ULPI や USB3300 などの外付け PHY は不要。D+/D- を Type-C に直結し、UAC2.0 (High-Speed) で 192kHz/24bit のステレオ入出力同時も帯域的に問題ない。
-- USB-HS 使用時の HSE は 8MHz 系のクロックが前提 (参考: [guiメモ](https://guiblo.hatenablog.com/entry/2024/02/27/113631) では 16MHz 水晶で `RCC_USBPLL_Div2` を設定)。USB-HS の基準クロックには精度が必要で、44.1kHz 系を MCU 側のクロックで作るのは難しいが、本機は TAC5112 が I2S マスタで独自の 24.576MHz を持つため、MCU 側のクロック制約は受けない。ただし USB と I2S のクロックが非同期になるため、UAC2.0 のフィードバックエンドポイントなどで補正が必要。
+- USB-HS 使用時の HSE は 8MHz 系のクロックが前提 (参考: [guiメモ](https://guiblo.hatenablog.com/entry/2024/02/27/113631) では 16MHz 水晶で `RCC_USBPLL_Div2` を設定)。USB-HS の基準クロックには精度が必要で、44.1kHz 系を MCU 側のクロックで作るのは難しいが、本機は TAC5112 が I2S コントローラで、24.576MHz 発振器 (GPIO1 入力) から LRCK/BCLK を作るため、MCU 側のクロック制約は受けない。ただし USB と I2S のクロックが非同期になるため、UAC2.0 のフィードバックエンドポイントなどで補正が必要。
 - PC13 は CH32V305CCT6 に無いため、既存ファームウェアの動作確認用 LED を PC1 (ピン 5) に変更した。
 - 48ピン品に SDIO ピンは無いため、SDカードは SPI1 で接続する。FLAC/MP3 再生には十分な速度。
 - PB6/PB7 は USBHS 使用時、DVP_D5 (PB6 → PB3) と FSMC_NADV (PB7 → PD2) が自動で別ピンに移る。DVP/FSMC は使わないので影響なし。
@@ -127,12 +127,12 @@ CH32V305CCT6 に存在しないピン: PC13/PC14/PC15 (LSE 用含む)、VBAT、B
 ### I2S
 
 - I2S2 (PB12 FSYNC=WS / PB13 BCLK=CK / PB14 ADC入力 / PB15 DAC出力) で TAC5112 と接続。直列 22Ω。
-- MCU はスレーブ受信/送信、TAC5112 が I2S コントローラ (BCLK/FSYNC 出力) の構成とし、TAC5112 側の 24.576MHz クリスタル (または専用発振器) をマスタクロックにする。
+- MCU はスレーブ受信/送信、TAC5112 が I2S コントローラ (BCLK/FSYNC 出力) の構成とし、TAC5112 側の 24.576MHz 発振器モジュール (GPIO1 に CCLK として入力) をマスタクロックにする。
   - 注意: PB14 (ADC data in) と PB15 (DAC data out) は同一 I2S2 で全二重動作させる。CH32V30x の I2S2 は MISO 側を I2S2ext (全二重拡張) として使うため、要確認 (リファレンスマニュアル I2S 章)。
 - フォーマット: Philips I2S, 24bit データを 32bit スロットに格納 (PASI_WLEN=32bit)、BCLK/FSYNC = 64 (2ch×32bit)。192kHz 時 BCLK = 12.288MHz。
 - DMA: 受信/送信とも循環 (circular) DMA、ダブルバッファ (半分/全部完了割り込み)。
 - USB (UAC2) とは非同期。UAC2 フィードバックエンドポイントで I2S の実サンプルレートを PC に通知する。
-- MCLK は不要 (TAC5112 は BCLK を PLL 基準に自動検出)。
+- MCLK は MCU から出さない。TAC5112 は GPIO1 に入る 24.576MHz (CCLK) から BCLK/FSYNC を生成する (CCLK を使わず MCU の BCLK を PLL 基準にする構成は採用しない)。
 
 ### UART
 
@@ -164,8 +164,8 @@ CH32V305CCT6 に存在しないピン: PC13/PC14/PC15 (LSE 用含む)、VBAT、B
 
 - 制御インタフェース: I2C (I2C1, 400kHz)。SPI の SDA_PICO/SCL_SCLK/GPO1_POCI/GPI1_CSZ のうち I2C は自動判別される。
 - シリアルオーディオ: PASI_FORMAT (P0_R26 bit7:6) = 01b (I2S)、PASI_WLEN (bit5:4) = 10b (24bit) または 11b (32bit、既定)。
-- クロック: 自動検出。CLK_SRC_SEL (P0_R52 bit3:1) = 0 (Primary ASI BCLK)、PLL 有効 (PLL_DIS=0)。BCLK/FSYNC 比は 64 で 192kHz/12.288MHz に対応 (データシート Table 7-7)。PLLを切ると DVC やバイクワッドが使えなくなるので使わない。
-- TAC5112 を ASI コントローラにする場合は CNT_CLK_CFG2 (P0_R55) の PASI_CNT_CFG=1、CCLK_FREQ_SEL=24.576MHz(7)、FS_MODE (0=48kHz系/1=44.1kHz系) を設定し、GPIO1 を CCLK 入力にする (要設計確認)。
+- クロック: コントローラ動作では CCLK (GPIO1) を基準にする。BCLK/FSYNC 比は 64 で 192kHz/12.288MHz に対応 (データシート Table 7-7)。PLL を切ると DVC やバイクワッドが使えなくなるので、PLL は有効のまま使う (CLK_SRC_SEL/PLL_DIS の具体値は実機で確認)。
+- TAC5112 をコントローラにし、CNT_CLK_CFG2 (P0_R55) の PASI_CNT_CFG=1、CCLK_FREQ_SEL=24.576MHz(7)、FS_MODE (0=48kHz系/1=44.1kHz系) を設定する。GPIO1 を入力にして CCLK_SEL (INTF_CFG0) で GPIO1 を選ぶ。
 - 起動シーケンス (データシート 7.4):
   1. 電源投入 → SW_RESET (P0_R1 bit0=1) → SLEEP_ENZ=1 (P0_R2 bit0)、SLEEP_EXIT_VREF_EN (bit3) を必要に応じて設定。
   2. 2ms 待つ (係数/チャンネル設定は 10ms)。
@@ -173,7 +173,7 @@ CH32V305CCT6 に存在しないピン: PC13/PC14/PC15 (LSE 用含む)、VBAT、B
   4. CH_EN (P0_R118) でチャンネル有効。
   5. 最後に PWR_CFG (P0_R120) でパワーアップ。状態は DEV_STS0/1 (P0_R121/122) で確認。
 - 停止時は SLEEP_ENZ=0 (ボリュームをランプダウンしてスリープ)。以後 10ms 待ってから I2C アクセスする。
-- 割り込み/ GPIO (GPIO1/GPIO2/GPO1/GPI1) は初期は未使用。
+- GPIO1 は CCLK 入力 (24.576MHz 発振器)。GPIO2 / GPO1 / GPI1 と割り込みは未使用。
 - 電源: AVDD 3.3V、IOVDD 3.3V (MCU と同一)。レジスタの具体値・入力/出力構成は P0_R26〜R120 を実機で確認しながら決める (要確認)。
 
 ### MCP4651

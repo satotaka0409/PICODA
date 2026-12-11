@@ -1,0 +1,79 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}",
+    "shell": {
+      "executable": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new($false); $OutputEncoding=[Console]::OutputEncoding;"
+      ]
+    }
+  },
+  "tasks": [
+    {
+      "label": "Configure (debug)",
+      "type": "shell",
+      "command": "cmake --preset debug",
+      "problemMatcher": []
+    },
+    {
+      "label": "Configure (release)",
+      "type": "shell",
+      "command": "cmake --preset release",
+      "problemMatcher": []
+    },
+    {
+      "label": "Build (debug)",
+      "type": "shell",
+      "command": "cmake --preset debug; if ($?) { cmake --build --preset debug }",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Build (release)",
+      "type": "shell",
+      "command": "cmake --preset release; if ($?) { cmake --build --preset release }",
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Clean (debug)",
+      "type": "shell",
+      "command": "cmake --build --preset debug --target clean",
+      "problemMatcher": []
+    },
+    {
+      "label": "Clean (release)",
+      "type": "shell",
+      "command": "cmake --build --preset release --target clean",
+      "problemMatcher": []
+    },
+    {
+      "label": "Flash (debug)",
+      "type": "shell",
+      "command": "wlink flash build/debug/usb_sounder_fw.bin",
+      "dependsOn": "Build (debug)",
+      "problemMatcher": []
+    },
+    {
+      "label": "Flash (release)",
+      "type": "shell",
+      "command": "wlink flash build/release/usb_sounder_fw.bin",
+      "dependsOn": "Build (release)",
+      "problemMatcher": []
+    },
+    {
+      "label": "Setup toolchain (develop.ps1)",
+      "type": "shell",
+      "command": "./develop.ps1",
+      "problemMatcher": []
+    }
+  ]
+}

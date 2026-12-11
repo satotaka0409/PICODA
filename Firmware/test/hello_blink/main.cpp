@@ -4,11 +4,12 @@
 #include "board.hpp"
 
 int main() {
-    board::init();
+    board::Board brd;
+    brd.init();
 
     for (unsigned count = 0;; ++count) {
         std::printf("HELLO WORLD %u\r\n", count);
-        board::led_toggle();
+        brd.led_toggle();
         board::delay_ms(500);
     }
 }

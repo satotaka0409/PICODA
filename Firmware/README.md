@@ -1,6 +1,7 @@
 # USB-Sounder Firmware (WCH CH32V305CCT6 / QingKe V4F RISC-V)
 
 ## 必要なもの
+`./develop.ps1` で CMake / Ninja (winget)、xPack GCC・wlink (`.tools/` へ展開) をまとめて整備できる (`-NoBuild` で整備のみ、既定でユーザーの PATH へ `.tools/` 内のツールを永続追加、`-NoUserPath` で追加しない)。手動で用意する場合は次のとおり。
 - CMake 3.20+ / Ninja
 - RISC-V GCC (`riscv-none-elf-gcc`、xPack riscv-none-elf-gcc 推奨。MounRiver Studio 付属品も可。接頭辞が違う場合は `-DCH32_TOOLCHAIN_PREFIX=riscv-none-embed-` など)
 - 書き込み: WCH-LinkE + [wlink](https://github.com/ch32-rs/wlink) または MounRiver Studio / WCHISPTool
@@ -31,4 +32,4 @@ wlink flash build/release/usb_sounder_fw.bin
 - `src/version.h.in` → ビルド時に `USB_SOUNDER_FW_VERSION` / `USB_SOUNDER_FW_GIT_HASH` を生成
 - メモリ: Flash 256KB / SRAM 64KB（CCT6 の工場出荷時設定）。オプションバイトで Flash/SRAM 配分を変えた場合は `ld/ch32v305.ld` の `FLASH_SIZE` / `RAM_SIZE` を合わせる
 - stdio は USART1 (PA9 TX / PA10 RX, 115200bps)。USB は内蔵 USB-HS PHY を使う (外付け PHY は不要)
-- ピン割り当て（UART・LED=PC1）とクロック（HSI 8MHz）は仮。基板確定後に `src/board.hpp` を更新する
+- ピン割り当ては `.cursor/rules/CH32V305CCT6.mdc` の「確定ピン割り当て」が正。クロック（HSI 8MHz）は仮で、基板確定後に `src/board.hpp` を更新する

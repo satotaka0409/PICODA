@@ -1,14 +1,22 @@
 set(CMAKE_SYSTEM_NAME Generic)
 set(CMAKE_SYSTEM_PROCESSOR riscv32)
 
+# develop.ps1 が導入した .tools 内のツールチェーンを、PATH 未設定でも見つける (IDE からの構成用)
+get_filename_component(_ch32_tools_bin "${CMAKE_CURRENT_LIST_DIR}/../.tools/riscv-gcc/bin" ABSOLUTE)
+if (EXISTS "${_ch32_tools_bin}")
+    set(ENV{PATH} "${_ch32_tools_bin};$ENV{PATH}")
+endif ()
+
 # xPack riscv-none-elf-gcc / MounRiver Studio 付属 GCC など PATH 上のツールチェーンを使う
 set(CH32_TOOLCHAIN_PREFIX "riscv-none-elf-" CACHE STRING "Toolchain prefix")
 
 set(CMAKE_C_COMPILER   ${CH32_TOOLCHAIN_PREFIX}gcc)
 set(CMAKE_CXX_COMPILER ${CH32_TOOLCHAIN_PREFIX}g++)
 set(CMAKE_ASM_COMPILER ${CH32_TOOLCHAIN_PREFIX}gcc)
-set(CMAKE_OBJCOPY      ${CH32_TOOLCHAIN_PREFIX}objcopy CACHE INTERNAL "")
-set(CMAKE_SIZE         ${CH32_TOOLCHAIN_PREFIX}size CACHE INTERNAL "")
+find_program(CH32_OBJCOPY ${CH32_TOOLCHAIN_PREFIX}objcopy)
+find_program(CH32_SIZE ${CH32_TOOLCHAIN_PREFIX}size)
+set(CMAKE_OBJCOPY      ${CH32_OBJCOPY} CACHE INTERNAL "")
+set(CMAKE_SIZE         ${CH32_SIZE} CACHE INTERNAL "")
 
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 

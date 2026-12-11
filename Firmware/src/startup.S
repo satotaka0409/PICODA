@@ -1,7 +1,31 @@
     .section .init, "ax", @progbits
     .globl _start
     .type _start, @function
+
+    /* ベクタテーブル (mtvec = 0x0 | 3: 絶対アドレス方式)。
+       エントリ 0 はリセット時に実行される命令、1〜31 は各割り込みのハンドラアドレス。
+       IRQ 番号は CH32V30x の割り込みベクタ表に従う (DMA1_Channel5 = 31、USBHS = 85) */
 _start:
+    .option push
+    .option norvc
+    j reset_handler
+    .option pop
+    .rept 30
+    .word trap_handler
+    .endr
+    .word DMA1_Channel5_IRQHandler
+    .rept 53
+    .word trap_handler
+    .endr
+    .word USBHS_IRQHandler
+
+    .weak DMA1_Channel5_IRQHandler
+    .set DMA1_Channel5_IRQHandler, trap_handler
+    .weak USBHS_IRQHandler
+    .set USBHS_IRQHandler, trap_handler
+
+    .balign 4
+reset_handler:
     .option push
     .option norelax
     la gp, __global_pointer$
@@ -27,8 +51,9 @@ _start:
     addi a1, a1, 4
     j 3b
 4:
-    /* 割り込みは未使用。例外/割り込みは trap_handler で停止 */
-    la t0, trap_handler
+    /* 例外/未使用の割り込みは trap_handler で停止。割り込みはベクタ表 (絶対アドレス方式) で受ける */
+    la t0, _start
+    ori t0, t0, 3
     csrw mtvec, t0
 
     /* 静的コンストラクタ */
@@ -40,6 +65,8 @@ _start:
     addi s0, s0, 4
     j 5b
 6:
+    /* グローバル割り込みを許可 (各割り込みの許可は PFIC 側) */
+    csrsi mstatus, 8
     li a0, 0
     li a1, 0
     call main

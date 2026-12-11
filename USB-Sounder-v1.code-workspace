@@ -85,7 +85,7 @@
 			"ms-vscode.cmake-tools",
 			"ms-vscode.cpptools-extension-pack",
 			"marus25.cortex-debug",
-			"ms-vscode.vscode-serial-monitor"
+			"ms-vscode.vscode-serial-monitor",
 		]
 	}
 }
