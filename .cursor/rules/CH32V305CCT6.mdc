@@ -82,6 +82,12 @@ CH32V305CCT6 に存在しないピン: PC13/PC14/PC15 (LSE 用含む)、VBAT、B
 - EN/UV はオープンにしない。PB5 を 100kΩ で DGND にプルダウンする。リセット直後の GPIO はフローティング入力なので、この抵抗で両方をシャットダウンに保つ。
 - ファームウェアは PB5 をプッシュプル出力にし、初期化が終わり音量が 0 になってから High にする。起動順は [USB-Sounder.mdc](./USB-Sounder.mdc) の電源起動順 (±12V のあと、音量は 200ms かけて復帰)。
 
+## CPU (FPU / 割り込み)
+
+- 単精度 FPU を使う (hard-float: `-march=rv32imafc_zicsr -mabi=ilp32f`)。起動時 (`startup.S`) に `mstatus.FS` を有効にする。double は FPU 非対応でソフト演算なので、実行時の演算は float を使う (コンパイル時にしか評価しないテーブル生成は double でよい)。
+- 割り込みは HPE (ハードウェア自動退避/復帰、`INTSYSCR`(CSR 0x804) の `HWSTKEN`=1) を使う。ネストは使わない。ベクタ表の入口は `call <ハンドラ>; mret` のスタブ (`startup.S`)。ハンドラは通常の C 関数にし、`__attribute__((interrupt))` は付けない (二重退避になる)。
+- HPE は整数レジスタ 16 本しか退避せず FPU レジスタは退避しない。**割り込みハンドラ (呼び出し先を含む) では float/double を使わない。**
+
 ## 通信バス/周辺ICのモード設定
 
 ### I2C

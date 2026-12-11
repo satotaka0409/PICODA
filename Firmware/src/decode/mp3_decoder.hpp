@@ -8,8 +8,7 @@ namespace decode {
 //   - 先頭の ID3v2 タグは読み飛ばす
 //   - seek() は先頭 (frame = 0) だけ対応 (VBR のシークテーブルは未対応)
 //   - total_frames() は不明 (0)
-//   - minimp3 は float 演算を使う。CPU は FPU を使わない設定 (soft-float) のため、
-//     高いサンプルレートでは実時間で間に合わない可能性がある
+//   - minimp3 は float 演算を使う。CPU の単精度 FPU (hard-float, -mabi=ilp32f) で計算する
 class Mp3Decoder final : public Decoder {
 public:
     bool open(ByteSource &src) override;

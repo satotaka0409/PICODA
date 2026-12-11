@@ -8,6 +8,8 @@
 
 ベンダ SDK には依存せず、レジスタを直接操作する（`src/board.cpp`、`src/startup.S`、`ld/ch32v305.ld`）。
 
+浮動小数点は単精度 FPU (hard-float, `-mabi=ilp32f`) を使い、割り込みは HPE (ハードウェア自動退避) を有効にしている。HPE は FPU レジスタを退避しないため、割り込みハンドラ内では float/double を使わない。ハンドラは `interrupt` 属性なしの通常関数で、`startup.S` の入口スタブから呼ばれる。
+
 ## ビルド
 ```powershell
 cd Firmware

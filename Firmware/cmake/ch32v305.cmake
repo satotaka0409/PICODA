@@ -20,8 +20,9 @@ set(CMAKE_SIZE         ${CH32_SIZE} CACHE INTERNAL "")
 
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 
-# QingKe V4F。FPU は使わない (soft-float) ため mstatus.FS の設定は不要
-set(CH32_ARCH_FLAGS "-march=rv32imac_zicsr -mabi=ilp32 -msmall-data-limit=8")
+# QingKe V4F。単精度 FPU を使う (hard-float)。FPU は起動時に mstatus.FS で有効にする (startup.S)。
+# double は FPU が無いのでソフトウェア演算のまま。float に統一すると速い
+set(CH32_ARCH_FLAGS "-march=rv32imafc_zicsr -mabi=ilp32f -msmall-data-limit=8")
 set(CMAKE_C_FLAGS_INIT   "${CH32_ARCH_FLAGS} -ffunction-sections -fdata-sections")
 set(CMAKE_CXX_FLAGS_INIT "${CH32_ARCH_FLAGS} -ffunction-sections -fdata-sections -fno-exceptions -fno-rtti")
 set(CMAKE_ASM_FLAGS_INIT "${CH32_ARCH_FLAGS}")

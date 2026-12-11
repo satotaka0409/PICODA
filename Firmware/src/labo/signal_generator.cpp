@@ -8,7 +8,8 @@ namespace {
 constexpr unsigned kQuarterSteps = 256;  // 1/4 周期の分割数
 constexpr double kHalfPi = 1.57079632679489661923;
 
-// テイラー展開による sin (0〜π/2 で使う)。テーブル生成専用でコンパイル時に評価する
+// テイラー展開による sin (0〜π/2 で使う)。テーブル生成専用でコンパイル時に評価するため、
+// 実行時の double 演算は発生しない (Q23 の精度確保のため float にしない)
 constexpr double taylor_sin(double x) {
     double term = x, sum = x;
     for (int n = 1; n <= 8; ++n) {

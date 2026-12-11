@@ -13,16 +13,27 @@ _start:
     .rept 30
     .word trap_handler
     .endr
-    .word DMA1_Channel5_IRQHandler
+    .word DMA1_Channel5_IRQEntry
     .rept 53
     .word trap_handler
     .endr
-    .word USBHS_IRQHandler
+    .word USBHS_IRQEntry
 
-    .weak DMA1_Channel5_IRQHandler
-    .set DMA1_Channel5_IRQHandler, trap_handler
-    .weak USBHS_IRQHandler
-    .set USBHS_IRQHandler, trap_handler
+    /* 割り込みハンドラ本体は通常の C 関数 (interrupt 属性なし)。
+       HPE (ハードウェア自動退避/復帰) が ra, t0-t6, a0-a7 の 16 本を退避するので、
+       入口は呼び出しと mret だけにする。FPU レジスタは HPE が退避しないため、
+       ハンドラ (呼び出し先を含む) では float/double を使わない */
+    .macro IRQ_ENTRY name
+    .weak \name\()_IRQHandler
+    .set \name\()_IRQHandler, trap_handler
+    .balign 4
+\name\()_IRQEntry:
+    call \name\()_IRQHandler
+    mret
+    .endm
+
+    IRQ_ENTRY DMA1_Channel5
+    IRQ_ENTRY USBHS
 
     .balign 4
 reset_handler:
@@ -31,6 +42,14 @@ reset_handler:
     la gp, __global_pointer$
     .option pop
     la sp, _estack
+
+    /* FPU を有効化 (mstatus.FS = 11)。浮動小数点命令を使う前 (静的コンストラクタより前) に行う */
+    li t0, 0x6000
+    csrs mstatus, t0
+
+    /* HPE を有効化 (INTSYSCR.HWSTKEN = 1)。割り込みのネストは使わない */
+    li t0, 1
+    csrw 0x804, t0
 
     /* .data を Flash から RAM へコピー */
     la a0, _sidata

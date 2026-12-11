@@ -177,7 +177,7 @@ void I2sOut::handle_irq() {
 
 }  // namespace io
 
-// DMA1 チャネル 5 の割り込み (startup.S のベクタテーブルから弱シンボルを置き換える)
-extern "C" __attribute__((interrupt)) void DMA1_Channel5_IRQHandler() {
+// DMA1 チャネル 5 の割り込み (startup.S の入口 (HPE + mret) から呼ばれる。interrupt 属性は付けない)
+extern "C" void DMA1_Channel5_IRQHandler() {
     io::I2sOut::handle_irq();
 }

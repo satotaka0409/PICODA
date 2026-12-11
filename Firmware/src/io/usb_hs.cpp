@@ -365,4 +365,5 @@ void UsbHs::handle_irq() {
 
 }  // namespace io
 
-extern "C" __attribute__((interrupt)) void USBHS_IRQHandler() { io::UsbHs::instance().handle_irq(); }
+// startup.S の入口 (HPE + mret) から呼ばれる。interrupt 属性は付けない。FPU は退避されないので float を使わない
+extern "C" void USBHS_IRQHandler() { io::UsbHs::instance().handle_irq(); }
