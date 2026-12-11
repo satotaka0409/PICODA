@@ -91,6 +91,7 @@ add_library(usb_sounder_chips STATIC
     src/flash_store/self_update.cpp
     src/decode/mp3_decoder.cpp
     src/decode/flac_decoder.cpp
+    src/decode/wav_decoder.cpp
     src/decode/minimp3_impl.c
     src/decode/dr_flac_impl.c)
 target_include_directories(usb_sounder_chips PUBLIC src src/chips PRIVATE third_party/minimp3 third_party/dr_flac)
