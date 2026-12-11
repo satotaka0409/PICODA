@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-// WS2812B (動作モード表示 LED 1 個)。PA8 = TIM1_CH1 の PWM を DMA1 ch5 (TIM1_UP) で更新して送信する。
+// WS2812B (動作モード表示 LED 1 個)。PA8 = TIM1_CH1 の PWM を DMA1 ch2 (TIM1_CH1 要求) で更新して送信する。
 namespace chips::ws2812 {
 
 // ビット時間は 800kHz (1.25µs)。"0" は High 約 0.4µs、"1" は High 約 0.8µs

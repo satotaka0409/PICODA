@@ -68,6 +68,9 @@ add_library(usb_sounder_chips STATIC
     src/chips/sd_card.cpp
     src/chips/ws2812.cpp
     src/display/display.cpp
+    src/display/font.cpp
+    src/display/print_string.cpp
+    src/display/scroll_text.cpp
     src/file_sys/sd_block_device.cpp
     src/file_sys/fat32.cpp
     src/sound/sound.cpp

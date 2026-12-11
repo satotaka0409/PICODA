@@ -54,14 +54,6 @@ void Display::draw_bar(int x, int y, int width, int height, unsigned value, unsi
     fill_rect(x + filled, y + 1, width - filled - 1, height - 2, false);
 }
 
-void Display::draw_text(int, int, const char *) {
-    // フォントの読み込みが未実装のため、何もしない
-}
-
-unsigned Display::text_width(const char *) const {
-    return 0;  // フォント未実装
-}
-
 bool Display::flush() {
     for (unsigned page = 0; page < chips::ssd1306::kPages; ++page) {
         if (!chips::ssd1306::write_page(page, buf_[page])) return false;

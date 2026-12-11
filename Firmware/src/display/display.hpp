@@ -34,10 +34,18 @@ public:
     // レベルメーター用の横棒。value は 0〜max で、左から value/max の長さを塗る
     void draw_bar(int x, int y, int width, int height, unsigned value, unsigned max);
 
-    // 文字列を描く。フォントの読み込みが未実装のため、現在は何も描かない
+    // 点を輝度つきで描く。0 は消す、255 は点灯、間は面積階調 (座標で決まる固定パターン)
+    void plot_gray(int x, int y, std::uint8_t brightness);
+
+    // 文字列 (UTF-8) を描く。x, y は左上で、1 文字は高さ 12 (半角 6 幅、全角 12 幅)。
+    // brightness: 0 = 文字の部分を消す、255 = 全点灯、1〜254 = 面積階調 (SSD1306 は単色のため、
+    // ドットの間引きで明るさを表す)。フォントは外付け Flash から読む。フォントが無ければ何も描かない
+    void print_string(int x, int y, std::uint8_t brightness, const char *utf8);
+
+    // 全点灯の print_string()
     void draw_text(int x, int y, const char *utf8);
 
-    // 文字列の表示幅 (ピクセル)。フォント未実装のため、現在は 0 を返す
+    // 文字列の表示幅 (ピクセル)。フォントが無ければ 0
     unsigned text_width(const char *utf8) const;
 
     // フレームバッファを画面へ転送する。失敗時は false

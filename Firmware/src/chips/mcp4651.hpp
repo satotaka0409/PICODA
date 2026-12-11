@@ -8,7 +8,7 @@
 namespace chips::mcp4651 {
 
 constexpr io::I2cBus kBus = io::I2cBus::kI2c1;
-constexpr std::uint8_t kI2cAddr = 0x2E;  // 0101 11 A0 (A0=GND)
+constexpr std::uint8_t kI2cAddr = 0x28;  // 0101 A2 A1 A0 (TSSOP-14、A2/A1/A0=GND)
 
 // 内部メモリアドレス (コマンドバイトの bit7:4)
 enum MemAddr : std::uint8_t {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""東雲フォントの BDF から FONT.BIN を作る。
+"""JFドット東雲ゴシック12 (東雲フォント、Shinonome Gothic 12dot) の BDF から FONT.BIN を作る。
 
 構造は .cursor/rules/外付けFlash.mdc を参照。
   半角 6x12 : 1 行 1 バイト(bit7 が左端、下位 2 ビットは 0)、12 バイト/文字
@@ -78,12 +78,12 @@ def build():
         half_chars.append(0xFF61 + (c - 0xA1))
     assert len(half_chars) == 158
 
-    # 全角: 区 1-47 (非漢字 + JIS 第一水準) を区点順に並べる
+    # 全角: 区 1-84 (非漢字 + JIS 第一・第二水準) を区点順に並べる
     full = bytearray()
     index = []
     seen = {}
     n = 0
-    for ku in range(1, 48):
+    for ku in range(1, 85):
         for ten in range(1, 95):
             code = ((ku + 0x20) << 8) | (ten + 0x20)
             if code not in kanji_g:

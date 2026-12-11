@@ -22,18 +22,18 @@ constexpr std::uintptr_t kTimBdtr = kTim1 + 0x44;
 
 constexpr std::uint32_t kCtlr1Cen = 1u << 0;
 constexpr std::uint32_t kCtlr1Arpe = 1u << 7;
-constexpr std::uint32_t kDmaIntUde = 1u << 8;        // 更新イベントで DMA 要求
+constexpr std::uint32_t kDmaIntCc1de = 1u << 9;      // CH1 のコンペア一致で DMA 要求
 constexpr std::uint32_t kSwevgrUg = 1u << 0;
 constexpr std::uint32_t kChctlr1Oc1Pe = 1u << 3;     // CCR のプリロード
 constexpr std::uint32_t kChctlr1Oc1mPwm1 = 6u << 4;
 constexpr std::uint32_t kCcerCc1e = 1u << 0;
 constexpr std::uint32_t kBdtrMoe = 1u << 15;
 
-// DMA1 チャンネル 5 (TIM1_UP)
+// DMA1 チャンネル 2 (TIM1_CH1)。チャンネル 5 は I2S2 TX が使うため避ける
 constexpr std::uintptr_t kDma1 = 0x40020000;
 constexpr std::uintptr_t kDmaIntfr = kDma1 + 0x00;
 constexpr std::uintptr_t kDmaIntfcr = kDma1 + 0x04;
-constexpr unsigned kDmaCh = 5;
+constexpr unsigned kDmaCh = 2;
 constexpr std::uintptr_t kDmaChBase = kDma1 + 0x08 + 0x14 * (kDmaCh - 1);
 constexpr std::uintptr_t kDmaCfgr = kDmaChBase + 0x00;
 constexpr std::uintptr_t kDmaCntr = kDmaChBase + 0x04;
@@ -45,8 +45,8 @@ constexpr std::uint32_t kDmaCfgrDirMemToPeriph = 1u << 4;
 constexpr std::uint32_t kDmaCfgrMinc = 1u << 7;
 constexpr std::uint32_t kDmaCfgrPsize16 = 1u << 8;
 constexpr std::uint32_t kDmaCfgrMsize16 = 1u << 10;
-constexpr std::uint32_t kDmaFlagsCh5 = 0xFu << (4 * (kDmaCh - 1));  // GIF/TCIF/HTIF/TEIF
-constexpr std::uint32_t kDmaTcifCh5 = 1u << (4 * (kDmaCh - 1) + 1);
+constexpr std::uint32_t kDmaFlagsCh = 0xFu << (4 * (kDmaCh - 1));  // GIF/TCIF/HTIF/TEIF
+constexpr std::uint32_t kDmaTcifCh = 1u << (4 * (kDmaCh - 1) + 1);
 
 constexpr std::uint32_t kPeriodTicks = board::kSysClockHz / kBitRateHz;
 constexpr std::uint16_t kCcr0 = (kPeriodTicks * kDuty0Percent + 50) / 100;
@@ -55,10 +55,11 @@ constexpr std::uint16_t kCcr1 = (kPeriodTicks * kDuty1Percent + 50) / 100;
 constexpr unsigned kFrameSlots = kLedCount * kBitsPerLed + kResetSlots;
 std::uint16_t g_frame[kFrameSlots];
 
-// g_frame の CCR 値を DMA で TIM1 に流し込み、PWM で 1 ビットずつ出力する
+// g_frame の CCR 値を DMA で TIM1 に流し込み、PWM で 1 ビットずつ出力する。
+// CCR はプリロードなので、書いた値は次の周期から出力される (先頭に Low の 1 周期が入る)
 void send_frame() {
     reg(kDmaCfgr) = 0;
-    reg(kDmaIntfcr) = kDmaFlagsCh5;
+    reg(kDmaIntfcr) = kDmaFlagsCh;
     reg(kDmaMaddr) = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(g_frame));
     reg(kDmaPaddr) = kTimCh1cvr;
     reg(kDmaCntr) = kFrameSlots;
@@ -67,10 +68,10 @@ void send_frame() {
 
     reg(kTimCh1cvr) = 0;
     reg(kTimSwevgr) = kSwevgrUg;
-    reg(kTimDmaIntEnr) = kDmaIntUde;
+    reg(kTimDmaIntEnr) = kDmaIntCc1de;
     reg(kTimCtlr1) |= kCtlr1Cen;
 
-    for (std::uint32_t i = 0; i < kSpinLimit * 4 && !(reg(kDmaIntfr) & kDmaTcifCh5); ++i) {
+    for (std::uint32_t i = 0; i < kSpinLimit * 4 && !(reg(kDmaIntfr) & kDmaTcifCh); ++i) {
     }
     // 最後の周期 (CCR=0 の Low) を出し切ってから停止
     board::delay_ms(1);
