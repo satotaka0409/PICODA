@@ -4,6 +4,14 @@
 
 namespace io::pins {
 
+// ±9V LDO の EN (PWR_EN)。R8 100Ω → LT3045、R5 100Ω → LT3094。R63 47kΩ で AGND へプルダウン。
+constexpr hw::Port kPwrEnPort = hw::kPortB;
+constexpr unsigned kPwrEnPin = 5;
+
+// TAC5212 の GPO1 (R40 22Ω)。外付けプルアップは無いので内蔵プルアップ入力にする。
+constexpr hw::Port kCodecGpoPort = hw::kPortB;
+constexpr unsigned kCodecGpoPin = 0;
+
 // SPI1 共有バスの CS (10kΩ プルアップ付き。常に片方のみ Low にする)
 constexpr hw::Port kSdCsPort = hw::kPortA;
 constexpr unsigned kSdCsPin = 4;

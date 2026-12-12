@@ -1,5 +1,7 @@
 #include "mcp4651.hpp"
 
+#include "../board.hpp"
+
 namespace chips::mcp4651 {
 namespace {
 
@@ -32,6 +34,22 @@ bool get_wiper(MemAddr wiper, std::uint16_t &step) {
 // 左右 (Wiper0/1) に同じ値を設定する
 bool set_volume(std::uint16_t step) {
     return set_wiper(kWiper0, step) && set_wiper(kWiper1, step);
+}
+
+// 1ms ごとに目標へ近づける。同じ段は書き直さない
+bool ramp_volume(std::uint16_t step, std::uint32_t ms) {
+    if (step > kMaxStep) step = kMaxStep;
+    if (ms == 0 || step == 0) return set_volume(step);
+    std::uint16_t prev = 0;
+    for (std::uint32_t i = 1; i <= ms; ++i) {
+        const std::uint16_t now = static_cast<std::uint16_t>(static_cast<std::uint32_t>(step) * i / ms);
+        if (now != prev) {
+            if (!set_volume(now)) return false;
+            prev = now;
+        }
+        board::delay_ms(1);
+    }
+    return true;
 }
 
 // ミュートに設定し、読み戻して設定値と一致すれば成功とする (通信確認を兼ねる)

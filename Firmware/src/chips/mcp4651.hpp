@@ -35,6 +35,9 @@ bool get_wiper(MemAddr wiper, std::uint16_t &step);
 // 両チャンネルを同じ値にする
 bool set_volume(std::uint16_t step);
 
+// 0 から step まで ms ミリ秒かけて上げる。変化した段だけ書く。
+bool ramp_volume(std::uint16_t step, std::uint32_t ms);
+
 // 電源投入直後はミッドスケール (0x80) で起動するため、最小音量 (ミュート) を書き込み、
 // 読み戻して確認する。
 bool init();

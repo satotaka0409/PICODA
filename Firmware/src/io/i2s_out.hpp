@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-// SPI2 の I2S 機能による送信 (MCU → TAC5112 DIN)。PB12=WS(FSYNC) / PB13=CK(BCLK) / PB15=SD(DIN)。
+// SPI2 の I2S 機能による送信 (MCU → TAC5212 DIN)。PB12=WS(FSYNC) / PB13=CK(BCLK) / PB15=SD(DIN)。
 // PB14 (DOUT、ADC 側) の受信は未対応。
 // 形式は Philips I2S、32bit データ x 2ch (BCLK = 64 x fs)。
 //
@@ -12,7 +12,7 @@
 // 「書き換えてよい面」として記録される。アプリは別の面を送信中に poll() で面を受け取り、
 // buffer() へサンプルを書いて commit() する。
 //   使い方: init() → 両面を buffer()/commit() で埋める → start() → ループで poll()
-//   kSlave : TAC5112 がコントローラ (tac5112::kControllerMode=true)。WS/CK は入力
+//   kSlave : TAC5212 がコントローラ (tac5212::kControllerMode=true)。WS/CK は入力
 //   kMaster: MCU が WS/CK を出力 (HCLK 分周のため 192kHz は誤差が出る。目安用)
 namespace io {
 

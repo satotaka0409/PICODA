@@ -14,6 +14,18 @@ void init() {
     gpio_write(pins::kFlashCsPort, pins::kFlashCsPin, true);
     gpio_config(pins::kSdCsPort, pins::kSdCsPin, kGpioOutPp);
     gpio_config(pins::kFlashCsPort, pins::kFlashCsPin, kGpioOutPp);
+
+    // 出力にする前に Low を書いて、±9V をシャットダウンのままにする
+    gpio_write(pins::kPwrEnPort, pins::kPwrEnPin, false);
+    gpio_config(pins::kPwrEnPort, pins::kPwrEnPin, kGpioOutPp);
+
+    // GPO1 が Hi-Z の間、PB0 を浮かさない
+    gpio_config(pins::kCodecGpoPort, pins::kCodecGpoPin, kGpioInPull);
+    gpio_write(pins::kCodecGpoPort, pins::kCodecGpoPin, true);
+}
+
+void set_pwr_en(bool on) {
+    hw::gpio_write(pins::kPwrEnPort, pins::kPwrEnPin, on);
 }
 
 }  // namespace io::ch32v305

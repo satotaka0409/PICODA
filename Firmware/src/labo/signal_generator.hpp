@@ -50,7 +50,7 @@ public:
     // 位相と PWM の状態を先頭に戻す
     void reset();
 
-    // L/R 交互の frames 組を生成する。1 サンプルは 24bit を 32bit の上位に左詰め (TAC5112 の WLEN=32 向け)
+    // L/R 交互の frames 組を生成する。1 サンプルは 24bit を 32bit の上位に左詰め (TAC5212 の WLEN=32 向け)
     void render(std::int32_t *out, std::size_t frames);
 
 private:

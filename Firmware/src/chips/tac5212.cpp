@@ -1,8 +1,8 @@
-#include "tac5112.hpp"
+#include "tac5212.hpp"
 
 #include "../board.hpp"
 
-namespace chips::tac5112 {
+namespace chips::tac5212 {
 namespace {
 
 // レジスタ 1 バイト書き込み
@@ -25,8 +25,9 @@ bool init(Status *status) {
     // 2. クロック / ASI 設定
     bool ok = true;
     if (kControllerMode) {
-        ok &= wr(kGpio1Cfg0, kGpio1CfgInput);
-        ok &= wr(kIntfCfg0, kCclkSelGpio1);
+        ok &= wr(kGpio1Cfg0, kGpio1CfgDisabled);
+        ok &= wr(kGpiCfg, kGpi1CfgEn);
+        ok &= wr(kIntfCfg0, kCclkSelGpi1);
         ok &= wr(kCntClkCfg2, kCclk24p576Mhz | kPasiController | kFsMode48kFamily);
         ok &= wr(kCntClkCfg3, static_cast<std::uint8_t>(kBclkFsRatio >> 8));
         ok &= wr(kCntClkCfg4, static_cast<std::uint8_t>(kBclkFsRatio & 0xFF));
@@ -63,4 +64,4 @@ bool sleep() {
     return ok;
 }
 
-}  // namespace chips::tac5112
+}  // namespace chips::tac5212

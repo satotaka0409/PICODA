@@ -47,7 +47,7 @@ void draw_list(display::Display &d, const GameModeMem &m, unsigned selected) {
 void run_game_mode(Env &env) {
     GameModeMem *m = util::overlay_new<GameModeMem>(game::kRamSize);
 
-    // 音: TAC5112 を起こして I2S (スレーブ) を流し始める。失敗しても遊べる (無音)
+    // 音: TAC5212 を起こして I2S (スレーブ) を流し始める。失敗しても遊べる (無音)
     const bool sound_ok = m->snd.init() && m->i2s.init(io::I2sRole::kSlave);
     if (sound_ok) {
         m->synth.attach(m->i2s);

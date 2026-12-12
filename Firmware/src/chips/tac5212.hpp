@@ -4,13 +4,13 @@
 
 #include "../io/i2c_master.hpp"
 
-// TI TAC5112 (オーディオ CODEC)。I2C1 (PB8/PB9)、制御は Book0 Page0 のみ使用。
-namespace chips::tac5112 {
+// TI TAC5212 (オーディオ CODEC)。I2C1 (PB8/PB9)、制御は Book0 Page0 のみ使用。
+namespace chips::tac5212 {
 
 constexpr io::I2cBus kBus = io::I2cBus::kI2c1;
 constexpr std::uint8_t kI2cAddr = 0x50;  // ADDR ピン GND 直結
 
-// ASI をコントローラにして 24.576MHz CCLK (GPIO1 入力) から LRCK/BCLK を生成する。
+// ASI をコントローラにして 24.576MHz CCLK (GPI1 入力) から LRCK/BCLK を生成する。
 // false にすると MCU (I2S マスタ) の BCLK から PLL で自動クロック生成するターゲット構成。
 constexpr bool kControllerMode = true;
 
@@ -19,6 +19,7 @@ enum Reg : std::uint8_t {
     kSwReset = 0x01,
     kDevMiscCfg = 0x02,
     kGpio1Cfg0 = 0x0A,
+    kGpiCfg = 0x0D,
     kIntfCfg0 = 0x0F,
     kPasiCfg0 = 0x1A,
     kClkCfg0 = 0x32,
@@ -43,11 +44,14 @@ constexpr std::uint8_t kSwResetBit = 1u << 0;
 constexpr std::uint8_t kSleepEnz = 1u << 0;           // 1=スリープ解除
 constexpr std::uint8_t kSleepExitVrefEn = 1u << 3;    // 復帰時に VREF も有効化
 
-// GPIO1_CFG0 (0x0A): bit7:4 = GPIO1_CFG
-constexpr std::uint8_t kGpio1CfgInput = 1u << 4;
+// GPIO1_CFG0 (0x0A): bit7:4 = GPIO1_CFG。0 = 無効 (Hi-Z)。回路は 10kΩ プルアップのみ。
+constexpr std::uint8_t kGpio1CfgDisabled = 0;
 
-// INTF_CFG0 (0x0F): bit6:5 = CCLK_SEL
-constexpr std::uint8_t kCclkSelGpio1 = 1u << 5;
+// GPI_CFG (0x0D): bit1 = GPI1_CFG。1 で入力機能 (CCLK を含む) を有効にする。
+constexpr std::uint8_t kGpi1CfgEn = 1u << 1;
+
+// INTF_CFG0 (0x0F): bit6:5 = CCLK_SEL。3 = GPI1。
+constexpr std::uint8_t kCclkSelGpi1 = 3u << 5;
 
 // PASI_CFG0 (0x1A): bit7:6 = PASI_FORMAT, bit5:4 = PASI_WLEN
 constexpr std::uint8_t kPasiFormatI2s = 1u << 6;
@@ -101,4 +105,4 @@ bool init(Status *status = nullptr);
 // スリープに入れる (ボリュームをランプダウン)
 bool sleep();
 
-}  // namespace chips::tac5112
+}  // namespace chips::tac5212

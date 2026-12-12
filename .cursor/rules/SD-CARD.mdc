@@ -1,0 +1,49 @@
+---
+alwaysApply: true
+---
+
+# SDカード (Micro SD、SPI モード)
+
+検出スイッチ無しの Micro SD。シンボルは KiCad `Connector:Micro_SD_Card` (8ピン + シールド)。CH32V305CCT6 は 48 ピン品で SDIO が無いため、SPI1 でアクセスする。ドライバは `Firmware/src/chips/sd_card.cpp`。ファイルシステムは `Firmware/src/file_sys/` (`SdBlockDevice` → `Fat32`)。曲再生とファイルシステムの制限は [USB-Sounder.mdc](./USB-Sounder.mdc) の「SDカードスロット」。SPI バスの共有は [W25Q16JV.mdc](./W25Q16JV.mdc)。ピン番号の正は [CH32V305CCT6.mdc](./CH32V305CCT6.mdc) の確定ピン表。
+
+## CH32V305 との接続
+
+CH32V305CCT6 が SPI マスタ、カードがスレーブ。SPI1 のデフォルト配置 (リマップなし)。ハードウェア NSS は使わず、CS は PA4 を GPIO で制御する。SCK / MISO / MOSI はフォント用 SPI Flash (W25Q16JV、CS=PB2) と共有する。
+
+| スロット | 名称 | SPI | CH32V305 | 番号 | 接続 |
+|---|---|---|---|---|---|
+| 1 | DAT2 | 未使用 | 未接続 | | 10kΩ で +3.3V にプルアップ |
+| 2 | DAT3/CD | CS | PA4 (GPIO) | 14 | SD_CS。10kΩ で +3.3V にプルアップ |
+| 3 | CMD | MOSI | PA7 (SPI1_MOSI) | 17 | Flash の DI と共有。10kΩ で +3.3V にプルアップ |
+| 4 | VDD | 電源 | +3.3V | | MCU の VDD と同じデジタル 3.3V。5V は加えない |
+| 5 | CLK | SCK | PA5 (SPI1_SCK) | 15 | Flash の CLK と共有 |
+| 6 | VSS | GND | DGND | | |
+| 7 | DAT0 | MISO | PA6 (SPI1_MISO) | 16 | Flash の DO と共有。10kΩ で +3.3V にプルアップ |
+| 8 | DAT1 | 未使用 | 未接続 | | 10kΩ で +3.3V にプルアップ |
+| SH | SHIELD | シールド | DGND | | |
+
+- SPI は Mode 0 (CPOL=0, CPHA=0)、MSB first、8bit。
+- CS を Low にするのは SD か Flash のどちらか一方のみ。SD を選ぶ前に Flash の CS (PB2) を High にし、切り替え前に SCK を Mode 0 のアイドル (Low) にする。
+- カードが CS=High で MISO を開放しない場合がある。Flash を読むときは SD の CS=High を確認し、問題があれば MISO に直列抵抗または 74LVC1G125 等のバッファを追加する (要実機確認)。
+- 初期化は 400kHz 以下、その後の転送は SPI モードの上限 25MHz まで (目安 12〜24MHz)。現ファームは HSI 8MHz のままなので、初期化は PCLK2/32 = 250kHz、初期化後は PCLK2/2 = 4MHz。システムクロックを上げたあとは分周を再計算する。
+
+## アクセス方法
+
+1. 両 CS を High にし、CS=High のまま 74 クロック以上 (ドライバは 80 クロック) 送って SPI モードに入れる。
+2. CS=Low にして CMD0 (GO_IDLE_STATE)。R1 がアイドル (0x01) でなければカード無しとして終わる。
+3. CMD8 (SEND_IF_COND、引数 0x1AA)。アイドル応答なら SDv2。不正コマンドなら SDv1。チェックパターン 0xAA が戻らなければ失敗。
+4. ACMD41 (CMD55 のあと CMD41) を、R1=0x00 になるまで最大 1 秒繰り返す。SDv2 は HCS ビットを立てる。
+5. SDv2 は CMD58 で OCR を読み、CCS が 1 なら SDHC/SDXC (ブロックアドレス)、0 なら SDv2 (バイトアドレス)。
+6. 成功後に SPI クロックを上げる。失敗時の種別は `kNone`。
+
+- セクタは 512 バイト。読み出しは CMD17、書き込みは CMD24。容量は CMD9 の CSD から求める。SDHC/SDXC は LBA、SDv1/SDv2 はバイトアドレスにドライバが変換する。
+- SPI モードで CRC を検査するのは CMD0 と CMD8 だけ。データブロックの CRC は送受信するが検査しない。
+- 上位は `file_sys::SdBlockDevice` がこのドライバを包み、`Fat32` が FAT32 と VFAT 長いファイル名を読む。曲の再生は読み出し。ユーザー操作でカードへ書く機能は未対応。フォントとゲームの書き込みは、カード上のファイルを読んで外付け Flash へ書く。
+
+## 抜き差し検出
+
+機械式のカード検出スイッチは無い。スロット pin2 の "/CD" は SD 仕様で DAT3 をカード検出に使う呼び名で、別ピンではない。DAT3 には 10kΩ のプルアップがあるため、電圧を見ても挿入の有無は分からない。PB1 は検出に使わない。
+
+- 有無は `chips::sd_card::init()` の成否で判定する。CMD0 がアイドルを返さなければ未挿入または通信失敗。
+- 検出ピンによる割り込みはしない。抜いたあとは `Fat32::unmount()` し、次に使う前に init からやり直す。
+- フォント書き込みモードは、マウントに失敗すると黄色の点滅で挿入を待ち、成功するまで再試行する (`app/flash_mode.cpp`)。書き込み中に読めなくなった場合はエラー (赤の点滅) にする。

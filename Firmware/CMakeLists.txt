@@ -61,7 +61,7 @@ add_library(usb_sounder_chips STATIC
     src/io/usb_hs.cpp
     src/io/ch32v305.cpp
     src/chips/chips.cpp
-    src/chips/tac5112.cpp
+    src/chips/tac5212.cpp
     src/chips/mcp4651.cpp
     src/chips/ssd1306.cpp
     src/chips/w25q16.cpp
@@ -88,6 +88,7 @@ add_library(usb_sounder_chips STATIC
     src/app/menu.cpp
     src/app/flash_mode.cpp
     src/flash_store/flash_store.cpp
+    src/flash_store/settings_log.cpp
     src/flash_store/self_update.cpp
     src/decode/mp3_decoder.cpp
     src/decode/flac_decoder.cpp

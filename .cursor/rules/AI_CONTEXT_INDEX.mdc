@@ -8,8 +8,25 @@ alwaysApply: true
 
 ## 目的別の参照先
 
-- 全体仕様
+同じ内容は 1 か所に書き、他はそこを参照する。
+
+- 製品の動作、モード、書き込みモード、コネクタ
   - `.cursor/rules/USB-Sounder.mdc`
+- MCU のピン番号
+  - `.cursor/rules/CH32V305CCT6.mdc`
+- チップとバス
+  - TAC5212 / SiT8008: `.cursor/rules/TAC5212.mdc`
+  - W25Q16JV の回路と SPI 命令: `.cursor/rules/W25Q16JV.mdc`
+  - Flash 上の FONT / GAME / FIRM: `.cursor/rules/外付けFlash.mdc`
+  - SD カード: `.cursor/rules/SD-CARD.mdc`
+  - OLED: `.cursor/rules/SSD1306.mdc`
+  - WS2812B: `.cursor/rules/WS2812B.mdc`
+- USB のモードと測定器コマンド
+  - `.cursor/rules/USBConnect.mdc`
+- 測定器 PC アプリ
+  - `.cursor/rules/測定器アプリ.mdc`
+- ゲームの候補
+  - `.cursor/rules/GAME.mdc`
 
 ## AIへの依頼テンプレート
 

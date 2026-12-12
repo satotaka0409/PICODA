@@ -1,2 +1,2 @@
 # USB-Sounder
-CH32V305CCT6 + TAC5112 DAC/ADC キット開発プロジェクト
+CH32V305CCT6 + TAC5212 DAC/ADC キット開発プロジェクト

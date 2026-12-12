@@ -6,7 +6,7 @@
 
 // ゲーム用の簡易シンセ (矩形波 3 声)。I2sOut の面の通知 (DMA 割り込み) のたびに空き面を埋めるので、
 // メインループが画面転送などで止まっていても音が途切れない。
-// サンプルレートは TAC5112 側の設定 (kSampleRateHz) に合わせること。
+// サンプルレートは TAC5212 側の設定 (kSampleRateHz) に合わせること。
 namespace sound {
 
 class ToneSynth {
