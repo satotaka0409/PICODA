@@ -8,8 +8,8 @@
 namespace flash_store {
 namespace {
 
-constexpr std::uint32_t kBase = 0x100000;
-constexpr std::uint32_t kBytes = kSettingsSlots * kSettingsSlotBytes;
+constexpr std::uint32_t kBase = kSettingsBase;
+constexpr std::uint32_t kBytes = kSettingsBytes;
 constexpr std::uint8_t kVersion = 1;
 constexpr std::uint8_t kEmptyVolume = 30;  // sound::kDefaultVolume と同じ。記録が無いときの音量
 constexpr unsigned kNameOff = 6;
@@ -18,7 +18,8 @@ constexpr unsigned kGameOff = 128;
 static_assert(sizeof(GameSetting) == 2 + kGameDataBytes, "ゲーム設定は ID とデータ");
 static_assert(kNameOff + kTrackNameBytes == kGameOff, "曲名の直後がゲーム設定");
 static_assert(kGameOff + kGameSettingCount * kGameRecordBytes == kSettingsSlotBytes, "スロットは 512 バイト");
-static_assert(kBytes == 16u * 1024u, "設定ログは 16KB");
+static_assert(kSettingsSlots == 128, "設定ログは 128 スロット");
+static_assert(kBase + kBytes == 0x080000, "設定ログは 0x070000〜0x07FFFF");
 
 bool g_attached = false;
 bool g_loaded = false;

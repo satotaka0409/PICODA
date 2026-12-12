@@ -5,13 +5,16 @@
 #include "../chips/w25q16.hpp"
 #include "../game/game_format.hpp"
 #include "../util/crc32.hpp"
+#include "settings_log.hpp"
 
 namespace flash_store {
 
 using chips::w25q16::kSectorSize;
 
-const Region kFont = {0x000000, 0x080000, {'A', '5', 'F', 'N'}, 4, 6, 10, "FONT.BIN"};
+const Region kFont = {0x000000, kSettingsBase, {'A', '5', 'F', 'N'}, 4, 6, 10, "FONT.BIN"};
 const Region kGame = {game::kFlashBase, game::kFlashSize, {'A', '5', 'G', 'M'}, 4, 8, 12, "GAME.BIN"};
+
+static_assert(kSettingsBase + kSettingsBytes == game::kFlashBase, "設定ログの直後がゲーム領域");
 
 namespace {
 

@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE.parent / "third_party" / "shinonome"
 MAGIC = b"A5FN"
 HEADER_SIZE = 32
-MAX_SIZE = 0x80000  # FONT 領域
+MAX_SIZE = 0x70000  # フォントは 0x000000〜0x06FFFF。0x070000〜0x07FFFF は設定ログ
 
 
 def read_bdf(path):

@@ -2,12 +2,14 @@
 
 #include <cstdint>
 
-// 設定ログ。W25Q16 の 0x100000 から 16KB。1 スロット 512 バイト。
+// 設定ログ。W25Q16 の 0x070000 から 64KB (フォント領域の末尾)。1 スロット 512 バイト。
 // 形式は .cursor/rules/外付けFlash.mdc の「設定ログ」。
 namespace flash_store {
 
+constexpr std::uint32_t kSettingsBase = 0x070000;
+constexpr std::uint32_t kSettingsBytes = 64u * 1024u;
 constexpr unsigned kSettingsSlotBytes = 512;
-constexpr unsigned kSettingsSlots = 32;  // 16KB / 512B
+constexpr unsigned kSettingsSlots = kSettingsBytes / kSettingsSlotBytes;  // 128
 constexpr unsigned kTrackNameBytes = 122;
 constexpr unsigned kGameSettingCount = 16;
 constexpr unsigned kGameDataBytes = 20;
@@ -31,7 +33,7 @@ void attach_settings(bool flash_ok);
 // 最後に CRC が合ったスロット。無いときは volume を fallback にし、曲名とゲーム設定は空。
 void load_settings(Settings &out, std::uint8_t volume_fallback);
 
-// 内容が前回と同じなら書かない。空きが無ければ 16KB を消去して先頭から書く。
+// 内容が前回と同じなら書かない。空きが無ければ 64KB を消去して先頭から書く。
 bool store_settings(const Settings &in);
 
 // 音量だけ変える。曲名とゲーム設定は維持する。

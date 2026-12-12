@@ -22,7 +22,7 @@ struct Region {
     const char *file;         // SD カードのルートの固定ファイル名
 };
 
-extern const Region kFont;  // 0x000000〜0x07FFFF、"A5FN"、FONT.BIN
+extern const Region kFont;  // 0x000000〜0x06FFFF、"A5FN"、FONT.BIN。0x070000〜は設定ログ
 extern const Region kGame;  // 0x080000〜0x0BFFFF、"A5GM"、GAME.BIN
 
 enum class Result : std::uint8_t {
